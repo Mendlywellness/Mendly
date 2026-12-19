@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mendly - A safe place for every feeling</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8fd;color:#18324b}
+header{background:#123b66;color:white;padding:20px;text-align:center}
+header h2{margin:0;font-size:28px}
+.hero{text-align:center;padding:75px 20px;background:#eaf2fc}
+.hero h1{font-size:42px;color:#123b66}
+.hero p{font-size:18px;line-height:1.7}
+.btn{display:inline-block;background:#2463a5;color:white;padding:14px 24px;border-radius:25px;text-decoration:none;margin-top:15px}
+section{padding:40px 20px;text-align:center}
+h2{color:#123b66}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:950px;margin:25px auto}
+.card{background:white;padding:25px;border-radius:18px;box-shadow:0 3px 14px #123b6612}
+.card h3{color:#2463a5}
+.card p{line-height:1.6;color:#526b83}
+.moods button{padding:12px;margin:6px;border:1px solid #a8c9e9;border-radius:18px;background:white;font-size:16px;cursor:pointer}
+footer{background:#123b66;color:white;text-align:center;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h2>Mendly 💙</h2>
+<p>A safe place for every feeling.</p>
+</header>
+
+<div class="hero">
+<h1>You are never alone.</h1>
+<p>A gentle place to express your feelings, find encouragement,<br> share your story and connect with others.</p>
+<a class="btn" href="#checkin">Start Your Journey</a>
+</div>
+
+<section id="checkin">
+<h2>How are you feeling today?</h2>
+<p>Every feeling deserves a place.</p>
+<div class="moods">
+<button onclick="feel('Happy')">😊 Happy</button>
+<button onclick="feel('Okay')">🙂 Okay</button>
+<button onclick="feel('Sad')">😔 Sad</button>
+<button onclick="feel('Lonely')">💙 Lonely</button>
+<button onclick="feel('Anxious')">😟 Anxious</button>
+</div>
+<p id="message"></p>
+</section>
+
+<section>
+<h2>Explore Mendly</h2>
+<div class="cards">
+<div class="card">
+<h3>📓 My Journey</h3>
+<p>A private space to write, reflect and track your feelings.</p>
+</div>
+<div class="card">
+<h3>💬 Anonymous Stories</h3>
+<p>Share your experiences and find comfort in other stories.</p>
+</div>
+<div class="card">
+<h3>🎵 Music Corner</h3>
+<p>Discover music for different moods and moments.</p>
+</div>
+<div class="card">
+<h3>🤝 Community</h3>
+<p>Connect with people in a respectful, supportive space.</p>
+</div>
+<div class="card">
+<h3>🌱 Mendly AI</h3>
+<p>A supportive wellness companion for reflection and helpful resources.</p>
+</div>
+<div class="card">
+<h3>🧭 Find Support</h3>
+<p>Explore wellbeing resources and professional support.</p>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Your feelings matter. Your story matters.</h2>
+<p>You don't have to pretend you're okay just to belong.</p>
+</section>
+
+<footer>
+<p>© 2026 Mendly | Founded by Felix</p>
+<p>A safe place for every feeling. 💙</p>
+</footer>
+
+<script>
+function feel(mood){
+document.getElementById("message").textContent=
+"Thank you for sharing. You selected: "+mood+". Be gentle with yourself. 💙";
+}
+</script>
+</body>
+</html>
