@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +18,7 @@ h2{color:#123b66}
 input{width:100%;padding:14px;margin:8px 0;border:1px solid #a8c9e9;border-radius:10px;font-size:16px}
 button{padding:12px 18px;margin:6px;border:0;border-radius:20px;background:#2463a5;color:white;font-size:15px;cursor:pointer}
 button.secondary{background:#eaf2fc;color:#123b66}
-#status{line-height:1.6;overflow-wrap:anywhere}
+#status,#resetStatus{line-height:1.6;overflow-wrap:anywhere}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:950px;margin:25px auto}
 .card{background:white;padding:22px;border-radius:18px;box-shadow:0 3px 14px #123b6612}
 .card h3{color:#2463a5}
@@ -48,10 +47,19 @@ footer{background:#123b66;color:white;text-align:center;padding:25px}
 
 <div class="auth" id="authForm">
 <input id="email" type="email" placeholder="Your email address" autocomplete="email">
-<input id="password" type="password" placeholder="Password (at least 6 characters)" autocomplete="new-password">
+<input id="password" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password">
 <button onclick="signUp()">Create Account</button>
 <button class="secondary" onclick="signIn()">Log In</button>
+<p><button class="secondary" onclick="sendPasswordReset()">Forgot Password?</button></p>
 <p id="status" aria-live="polite"></p>
+</div>
+
+<div class="auth hidden" id="resetArea">
+<h3>Choose a New Password 💙</h3>
+<p>Enter your new password below.</p>
+<input id="newPassword" type="password" placeholder="New password (at least 6 characters)" autocomplete="new-password">
+<button onclick="updatePassword()">Save New Password</button>
+<p id="resetStatus" aria-live="polite"></p>
 </div>
 
 <div class="auth hidden" id="memberArea">
@@ -140,6 +148,11 @@ window.signIn = async function() {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
 
+  if (!email || !password) {
+    status.textContent = 'Enter your email and password.';
+    return;
+  }
+
   status.textContent = 'Signing in...';
 
   const {data, error} = await supabase.auth.signInWithPassword({
@@ -154,8 +167,56 @@ window.signIn = async function() {
   }
 };
 
+// Request a password reset email
+window.sendPasswordReset = async function() {
+  const email = document.getElementById('email').value.trim();
+
+  if (!email) {
+    status.textContent = 'Enter your email address first.';
+    return;
+  }
+
+  status.textContent = 'Sending password reset email...';
+
+  const {error} = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  if (error) {
+    status.textContent = error.message;
+  } else {
+    status.textContent = 'If an account exists for this email, a password reset link will be sent. Check your inbox.';
+  }
+};
+
+// Save the new password after the reset link is opened
+window.updatePassword = async function() {
+  const newPassword = document.getElementById('newPassword').value;
+  const resetStatus = document.getElementById('resetStatus');
+
+  if (newPassword.length < 6) {
+    resetStatus.textContent = 'Your new password must have at least 6 characters.';
+    return;
+  }
+
+  resetStatus.textContent = 'Updating your password...';
+
+  const {data, error} = await supabase.auth.updateUser({
+    password: newPassword
+  });
+
+  if (error) {
+    resetStatus.textContent = error.message;
+  } else {
+    resetStatus.textContent = 'Your password has been updated successfully! You can now use it to log in.';
+    document.getElementById('resetArea').classList.add('hidden');
+    showMember(data.user);
+  }
+};
+
 window.signOut = async function() {
   const {error} = await supabase.auth.signOut();
+
   if (error) {
     document.getElementById('memberStatus').textContent = error.message;
   } else {
@@ -167,6 +228,7 @@ window.signOut = async function() {
 
 function showMember(user) {
   document.getElementById('authForm').classList.add('hidden');
+  document.getElementById('resetArea').classList.add('hidden');
   document.getElementById('memberArea').classList.remove('hidden');
   document.getElementById('welcome').textContent =
     'Welcome to Mendly 💙';
@@ -174,11 +236,22 @@ function showMember(user) {
     'Signed in as ' + user.email;
 }
 
+function showPasswordReset() {
+  document.getElementById('authForm').classList.add('hidden');
+  document.getElementById('memberArea').classList.add('hidden');
+  document.getElementById('resetArea').classList.remove('hidden');
+}
+
 const {data: {session}} = await supabase.auth.getSession();
+
 if (session) showMember(session.user);
 
-supabase.auth.onAuthStateChange((_event, session) => {
-  if (session) showMember(session.user);
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    showPasswordReset();
+  } else if (session && event !== 'INITIAL_SESSION') {
+    showMember(session.user);
+  }
 });
 
 window.feel = function(mood) {
