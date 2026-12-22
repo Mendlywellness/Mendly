@@ -4,302 +4,345 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mendly | A Safe Place for Every Feeling</title>
+<title>Mendly — A safe place for every feeling</title>
+<meta name="theme-color" content="#123B66">
 <style>
+:root {
+  --navy:#123B66;
+  --blue:#2463A5;
+  --sky:#5594D0;
+  --soft:#A8C9E9;
+  --ice:#EAF2FC;
+  --white:#fff;
+  --text:#20344d;
+  --muted:#71839a;
+  --shadow:0 12px 35px rgba(18,59,102,.09);
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f8fd;color:#18324b}
-header{background:#123b66;color:white;padding:20px;text-align:center}
-header h2{margin:0;font-size:28px}
-.hero{text-align:center;padding:55px 20px;background:#eaf2fc}
-.hero h1{font-size:36px;color:#123b66}
-.hero p{line-height:1.7}
-section{padding:35px 18px;text-align:center}
-h2{color:#123b66}
-.auth{max-width:420px;margin:20px auto;background:white;padding:25px;border-radius:18px;box-shadow:0 3px 14px #123b6612}
-input{width:100%;padding:14px;margin:8px 0;border:1px solid #a8c9e9;border-radius:10px;font-size:16px}
-button{padding:12px 18px;margin:6px;border:0;border-radius:20px;background:#2463a5;color:white;font-size:15px;cursor:pointer}
-button.secondary{background:#eaf2fc;color:#123b66}
-#status,#resetStatus,#message{line-height:1.6;overflow-wrap:anywhere}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:950px;margin:25px auto}
-.card{background:white;padding:22px;border-radius:18px;box-shadow:0 3px 14px #123b6612}
-.card h3{color:#2463a5}
-.card p{line-height:1.6;color:#526b83}
-.moods{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
-.moods button{background:white;color:#123b66;border:1px solid #a8c9e9}
-.moods button:disabled{opacity:.6;cursor:wait}
-footer{background:#123b66;color:white;text-align:center;padding:25px}
-.hidden{display:none}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#f5f9ff;color:var(--text)}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.logo{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:800;color:var(--navy)}
+.logo-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--sky));display:grid;place-items:center;color:white;font-size:23px;box-shadow:0 6px 16px #2463a544}
+.landing{min-height:100vh;overflow:hidden;background:linear-gradient(135deg,#f7fbff,#eaf2fc)}
+.topbar{height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 7%;position:relative;z-index:2}
+.top-actions{display:flex;gap:12px}
+.btn{border:0;border-radius:12px;padding:13px 21px;font-weight:700;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.primary{background:var(--blue);color:white;box-shadow:0 7px 18px #2463a533}
+.secondary{background:white;color:var(--blue);border:1px solid #d9e6f5}
+.hero{max-width:1150px;margin:auto;min-height:620px;padding:75px 7%;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px}
+.eyebrow{color:var(--blue);font-weight:800;letter-spacing:2px;font-size:12px;text-transform:uppercase}
+.hero h1{font-size:clamp(42px,6vw,68px);line-height:1.08;color:var(--navy);margin:18px 0}
+.hero p{font-size:18px;line-height:1.8;color:#62758b;max-width:540px}
+.hero-art{height:400px;position:relative;display:grid;place-items:center}
+.orbit{position:absolute;width:320px;height:320px;border:1px solid #a8c9e988;border-radius:50%;animation:spin 24s linear infinite}
+.orbit:before,.orbit:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--sky);top:30px;left:45px}
+.orbit:after{top:auto;left:auto;right:15px;bottom:70px;background:#a8c9e9}
+.heart-card{width:250px;height:250px;border-radius:45% 55% 55% 45%;background:linear-gradient(145deg,#2463a5,#75addf);display:grid;place-items:center;color:white;font-size:105px;box-shadow:0 25px 70px #2463a544;animation:float 4s ease-in-out infinite}
+.float-note{position:absolute;background:white;border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);font-weight:700;color:var(--navy);animation:float 5s ease-in-out infinite}
+.note-one{top:55px;left:0}.note-two{bottom:55px;right:0;animation-delay:1s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.features{padding:65px 7%;background:white;text-align:center}
+.features h2{color:var(--navy);font-size:34px}
+.feature-grid{max-width:1100px;margin:35px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature{padding:28px;background:#f7faff;border:1px solid #e5eef9;border-radius:20px;text-align:left}
+.feature-icon{font-size:28px}.feature h3{color:var(--navy)}
+.feature p{color:var(--muted);line-height:1.7}
+footer{text-align:center;padding:28px;color:var(--muted);background:white}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#eaf2fc,#f9fcff)}
+.auth-card{background:white;width:min(440px,100%);padding:35px;border-radius:24px;box-shadow:var(--shadow)}
+.auth-card h2{color:var(--navy);margin-bottom:8px}
+.auth-card p{color:var(--muted);line-height:1.6}
+.field{width:100%;padding:14px;border:1px solid #dce7f3;border-radius:11px;margin:8px 0 16px;outline:none}
+.field:focus{border-color:var(--sky);box-shadow:0 0 0 3px #5594d022}
+.full{width:100%}
+.message{font-size:14px;color:var(--blue);margin-top:12px;line-height:1.5}
+.mood-wrap{min-height:100vh;display:grid;place-items:center;padding:25px;background:linear-gradient(135deg,#eaf2fc,#fff)}
+.mood-card{width:min(760px,100%);padding:35px;background:white;border-radius:25px;box-shadow:var(--shadow);text-align:center}
+.mood-card h1{color:var(--navy)}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:12px;margin:28px 0}
+.mood-btn{padding:18px 8px;border:1px solid #e1ebf6;background:#f8fbff;border-radius:15px;color:var(--navy);font-weight:700}
+.mood-btn span{display:block;font-size:30px;margin-bottom:8px}
+.mood-btn.selected{border:2px solid var(--blue);background:var(--ice)}
+.app{min-height:100vh;display:flex}
+.sidebar{width:255px;background:var(--navy);color:white;padding:25px 17px;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar .logo{color:white;padding:0 10px 30px}
+.sidebar .logo-mark{background:white;color:var(--blue)}
+.nav-label{font-size:11px;color:#a9c7e6;letter-spacing:1.5px;padding:14px 12px 8px}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#dce9f8;text-align:left;padding:13px 14px;border-radius:11px;margin:3px 0}
+.nav-btn:hover,.nav-btn.active{background:#ffffff20;color:white}
+.sidebar-bottom{margin-top:auto}
+.main{flex:1;min-width:0;padding:28px 35px}
+.mobile-head{display:none;align-items:center;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:29px;color:var(--navy);margin:5px 0}
+.sub{color:var(--muted);line-height:1.7}
+.welcome{padding:30px;border-radius:22px;background:linear-gradient(120deg,#123b66,#5594d0);color:white;margin:20px 0}
+.welcome h2{font-size:27px;margin:0 0 8px}
+.welcome p{color:#e2efff}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px;margin-top:20px}
+.dash-card{background:white;border:1px solid #e6eef8;border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.dash-card .big-icon{font-size:30px}
+.dash-card h3{color:var(--navy);margin:12px 0 7px}
+.dash-card p{color:var(--muted);line-height:1.6;font-size:14px}
+.dash-card button{margin-top:8px}
+.entry{background:white;padding:17px;border-radius:14px;margin:12px 0;border:1px solid #e6eef8}
+.entry strong{color:var(--navy)}
+.menu-toggle{border:0;background:var(--ice);padding:10px 13px;border-radius:10px;color:var(--navy);font-size:20px}
+@media(max-width:800px){
+ .hero{grid-template-columns:1fr;text-align:center;padding-top:45px}
+ .hero p{margin:0 auto}.hero-art{height:320px}
+ .feature-grid{grid-template-columns:1fr}
+ .sidebar{position:fixed;z-index:10;left:-270px;top:0;bottom:0;transition:.25s}
+ .sidebar.open{left:0}
+ .main{padding:20px 16px;width:100%}
+ .mobile-head{display:flex}
+ .topbar{padding:0 5%}
+ .hero-art .orbit{width:260px;height:260px}
+}
 </style>
 </head>
 <body>
 
-<header>
-<h2>Mendly 💙</h2>
-<p>A safe place for every feeling.</p>
-</header>
-
-<div class="hero">
-<h1>You are never alone.</h1>
-<p>A gentle place to express your feelings, find encouragement,<br> share your story and connect with others.</p>
-<a href="#account"><button>Start Your Journey</button></a>
-</div>
-
-<section id="account">
-<h2>Your Mendly Account</h2>
-<p>Create an account or sign in to continue.</p>
-
-<div class="auth" id="authForm">
-<input id="email" type="email" placeholder="Your email address" autocomplete="email">
-<input id="password" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password">
-<button onclick="signUp()">Create Account</button>
-<button class="secondary" onclick="signIn()">Log In</button>
-<p><button class="secondary" onclick="sendPasswordReset()">Forgot Password?</button></p>
-<p id="status" aria-live="polite"></p>
-</div>
-
-<div class="auth hidden" id="resetArea">
-<h3>Choose a New Password 💙</h3>
-<p>Enter your new password below.</p>
-<input id="newPassword" type="password" placeholder="New password (at least 6 characters)" autocomplete="new-password">
-<button onclick="updatePassword()">Save New Password</button>
-<p id="resetStatus" aria-live="polite"></p>
-</div>
-
-<div class="auth hidden" id="memberArea">
-<h3 id="welcome">Welcome to Mendly 💙</h3>
-<p>You are signed in.</p>
-<button onclick="signOut()">Log Out</button>
-<p id="memberStatus"></p>
-</div>
+<section id="landing" class="landing">
+  <header class="topbar">
+    <div class="logo"><div class="logo-mark">♥</div>Mendly</div>
+    <div class="top-actions">
+      <button class="btn secondary" onclick="showAuth('login')">Log in</button>
+      <button class="btn primary" onclick="showAuth('signup')">Join Mendly</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Your feelings matter</div>
+      <h1>A safe place for every feeling.</h1>
+      <p>Life can feel heavy sometimes. Mendly is a welcoming space to express yourself, discover encouragement, find connection and take your journey one day at a time.</p>
+      <button class="btn primary" onclick="showAuth('signup')">Get started — it's free</button>
+    </div>
+    <div class="hero-art">
+      <div class="orbit"></div>
+      <div class="heart-card">♥</div>
+      <div class="float-note note-one">💙 You matter.</div>
+      <div class="float-note note-two">🌱 One day at a time</div>
+    </div>
+  </section>
+  <section class="features">
+    <h2>A little support can mean a lot.</h2>
+    <p class="sub">A space to reflect, connect and find encouragement.</p>
+    <div class="feature-grid">
+      <div class="feature"><div class="feature-icon">🌿</div><h3>Your journey</h3><p>Reflect on your feelings and keep track of your personal wellbeing journey.</p></div>
+      <div class="feature"><div class="feature-icon">💬</div><h3>Community</h3><p>Find connection and encouragement in a supportive environment.</p></div>
+      <div class="feature"><div class="feature-icon">🎵</div><h3>Music corner</h3><p>Discover music that can accompany different moments and moods.</p></div>
+    </div>
+  </section>
+  <footer>© 2026 Mendly · A safe place for every feeling. · Founded by Felix</footer>
 </section>
 
-<section id="checkin">
-<h2>How are you feeling today?</h2>
-<p>Every feeling deserves a place.</p>
-
-<div class="moods">
-<button onclick="feel('great',this)">🤩 Great</button>
-<button onclick="feel('happy',this)">😊 Happy</button>
-<button onclick="feel('calm',this)">😌 Calm</button>
-<button onclick="feel('okay',this)">🙂 Okay</button>
-<button onclick="feel('low',this)">😕 Low</button>
-<button onclick="feel('sad',this)">😔 Sad</button>
-<button onclick="feel('anxious',this)">😟 Anxious</button>
-<button onclick="feel('overwhelmed',this)">😣 Overwhelmed</button>
-<button onclick="feel('angry',this)">😠 Angry</button>
-<button onclick="feel('lonely',this)">💙 Lonely</button>
-<button onclick="feel('other',this)">💭 Other</button>
-</div>
-
-<p id="message" aria-live="polite"></p>
+<section id="auth" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div class="logo"><div class="logo-mark">♥</div>Mendly</div>
+    <h2 id="authTitle">Welcome back</h2>
+    <p id="authIntro">Log in to continue your journey.</p>
+    <form id="authForm">
+      <label id="nameLabel" class="hidden">Your name</label>
+      <input id="fullName" class="field hidden" placeholder="Your name" autocomplete="name">
+      <label>Email address</label>
+      <input id="email" class="field" type="email" placeholder="you@example.com" required autocomplete="email">
+      <label>Password</label>
+      <input id="password" class="field" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="current-password">
+      <button class="btn primary full" id="authSubmit">Log in</button>
+    </form>
+    <p id="authMessage" class="message"></p>
+    <p id="authSwitch">New to Mendly? <a href="#" onclick="showAuth('signup');return false">Create an account</a></p>
+    <p><a href="#" onclick="showAuth('landing');return false">← Back to home</a></p>
+  </div>
 </section>
 
-<section>
-<h2>Explore Mendly</h2>
-<div class="cards">
-<div class="card"><h3>📓 My Journey</h3><p>A private space to write, reflect and track your feelings.</p></div>
-<div class="card"><h3>💬 Anonymous Stories</h3><p>Share your experiences and find comfort in other stories.</p></div>
-<div class="card"><h3>🎵 Music Corner</h3><p>Discover music for different moods and moments.</p></div>
-<div class="card"><h3>🤝 Community</h3><p>Connect with people in a respectful, supportive space.</p></div>
-<div class="card"><h3>🌱 Mendly AI</h3><p>A supportive wellness companion for reflection and helpful resources.</p></div>
-<div class="card"><h3>🧭 Find Support</h3><p>Explore wellbeing resources and professional support.</p></div>
-</div>
+<section id="moodScreen" class="mood-wrap hidden">
+  <div class="mood-card">
+    <div class="logo" style="justify-content:center"><div class="logo-mark">♥</div>Mendly</div>
+    <h1>How are you feeling today?</h1>
+    <p class="sub">There is no right or wrong answer. This is your space to be honest.</p>
+    <div class="moods" id="moodButtons">
+      <button class="mood-btn" data-mood="great"><span>😁</span>Great</button>
+      <button class="mood-btn" data-mood="happy"><span>😊</span>Happy</button>
+      <button class="mood-btn" data-mood="calm"><span>😌</span>Calm</button>
+      <button class="mood-btn" data-mood="okay"><span>🙂</span>Okay</button>
+      <button class="mood-btn" data-mood="low"><span>😕</span>Low</button>
+      <button class="mood-btn" data-mood="sad"><span>😢</span>Sad</button>
+      <button class="mood-btn" data-mood="anxious"><span>😟</span>Anxious</button>
+      <button class="mood-btn" data-mood="overwhelmed"><span>😣</span>Overwhelmed</button>
+      <button class="mood-btn" data-mood="angry"><span>😠</span>Angry</button>
+      <button class="mood-btn" data-mood="lonely"><span>🫂</span>Lonely</button>
+      <button class="mood-btn" data-mood="other"><span>💭</span>Other</button>
+    </div>
+    <textarea id="reflection" class="field" rows="3" placeholder="Would you like to share a little more? (Optional)"></textarea>
+    <button class="btn primary full" onclick="saveMood()">Continue to my dashboard</button>
+    <p id="moodMessage" class="message"></p>
+    <button class="btn secondary" onclick="skipMood()">Skip for now</button>
+  </div>
 </section>
 
-<section>
-<h2>Your feelings matter. Your story matters.</h2>
-<p>You don't have to pretend you're okay just to belong.</p>
+<section id="dashboard" class="app hidden">
+  <aside id="sidebar" class="sidebar">
+    <div class="logo"><div class="logo-mark">♥</div>Mendly</div>
+    <div class="nav-label">YOUR SPACE</div>
+    <button class="nav-btn active" data-page="home">🏠 Home</button>
+    <button class="nav-btn" data-page="journey">🌿 My Journey</button>
+    <button class="nav-btn" data-page="stories">📖 Anonymous Stories</button>
+    <button class="nav-btn" data-page="community">💬 Community</button>
+    <button class="nav-btn" data-page="music">🎵 Music Corner</button>
+    <button class="nav-btn" data-page="ai">✨ Mendly AI</button>
+    <div class="nav-label">SUPPORT</div>
+    <button class="nav-btn" data-page="resources">📚 Resources</button>
+    <button class="nav-btn" data-page="support">🤝 Find Support</button>
+    <div class="sidebar-bottom">
+      <button class="nav-btn" data-page="account">⚙️ My Account</button>
+      <button class="nav-btn" onclick="logout()">↪ Log out</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="mobile-head">
+      <div class="logo"><div class="logo-mark">♥</div>Mendly</div>
+      <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    </div>
+    <div id="pageContent"></div>
+  </main>
 </section>
-
-<footer>
-<p>© 2026 Mendly | Founded by Felix</p>
-<p>A safe place for every feeling. 💙</p>
-</footer>
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const supabase = createClient(
-  'https://jjnidtbcrwnxldvxdfun.supabase.co',
-  'sb_publishable_fZvJgxYTZQbZPorV233ssw_GiWoGnxn'
-);
+const SUPABASE_URL = 'https://jjnidtbcrwnxldvxdfun.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_fZvJgxYTZQbZPorV233ssw_GiWoGnxn';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const status = document.getElementById('status');
+let selectedMood = '';
+let currentUser = null;
 
-window.signUp = async function() {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  if (!email || password.length < 6) {
-    status.textContent = 'Enter a valid email and a password of at least 6 characters.';
-    return;
-  }
-
-  status.textContent = 'Creating your account...';
-
-  const {data, error} = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: window.location.origin + window.location.pathname
+const sections = ['landing','auth','moodScreen','dashboard'];
+function showSection(id){
+  sections.forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
+}
+window.showAuth = function(mode){
+  if(mode==='landing'){showSection('landing');return;}
+  showSection('auth');
+  const signup=mode==='signup';
+  document.getElementById('authTitle').textContent=signup?'Create your Mendly account':'Welcome back';
+  document.getElementById('authIntro').textContent=signup?'Join a space where every feeling matters.':'Log in to continue your journey.';
+  document.getElementById('authSubmit').textContent=signup?'Create account':'Log in';
+  document.getElementById('nameLabel').classList.toggle('hidden',!signup);
+  document.getElementById('fullName').classList.toggle('hidden',!signup);
+  document.getElementById('fullName').required=signup;
+  document.getElementById('authSwitch').innerHTML=signup?
+    'Already a member? <a href="#" onclick="showAuth(\'login\');return false">Log in</a>':
+    'New to Mendly? <a href="#" onclick="showAuth(\'signup\');return false">Create an account</a>';
+  document.getElementById('authMessage').textContent='';
+};
+document.getElementById('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=document.getElementById('authMessage');
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const signup=!document.getElementById('fullName').classList.contains('hidden');
+  const submit=document.getElementById('authSubmit');
+  submit.disabled=true;msg.textContent='Please wait...';
+  try{
+    if(signup){
+      const name=document.getElementById('fullName').value.trim();
+      const {data,error}=await supabase.auth.signUp({
+        email,password,
+        options:{data:{full_name:name},emailRedirectTo:location.href}
+      });
+      if(error)throw error;
+      if(data.session){currentUser=data.user;showSection('moodScreen');}
+      else msg.textContent='Account created! Please check your email to confirm your account, then log in.';
+    }else{
+      const {data,error}=await supabase.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      currentUser=data.user;showSection('moodScreen');
     }
-  });
-
-  if (error) {
-    status.textContent = error.message;
-  } else if (data.session) {
-    status.textContent = 'Your account is ready!';
-    showMember(data.user);
-  } else {
-    status.textContent = 'Check your email for a confirmation link before logging in.';
-  }
-};
-
-window.signIn = async function() {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  if (!email || !password) {
-    status.textContent = 'Enter your email and password.';
-    return;
-  }
-
-  status.textContent = 'Signing in...';
-
-  const {data, error} = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    status.textContent = error.message;
-  } else {
-    showMember(data.user);
-  }
-};
-
-window.sendPasswordReset = async function() {
-  const email = document.getElementById('email').value.trim();
-
-  if (!email) {
-    status.textContent = 'Enter your email address first.';
-    return;
-  }
-
-  status.textContent = 'Sending password reset email...';
-
-  const {error} = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
-  });
-
-  if (error) {
-    status.textContent = error.message;
-  } else {
-    status.textContent = 'If an account exists for this email, a password reset link will be sent. Check your inbox.';
-  }
-};
-
-window.updatePassword = async function() {
-  const newPassword = document.getElementById('newPassword').value;
-  const resetStatus = document.getElementById('resetStatus');
-
-  if (newPassword.length < 6) {
-    resetStatus.textContent = 'Your new password must have at least 6 characters.';
-    return;
-  }
-
-  resetStatus.textContent = 'Updating your password...';
-
-  const {data, error} = await supabase.auth.updateUser({
-    password: newPassword
-  });
-
-  if (error) {
-    resetStatus.textContent = error.message;
-  } else {
-    resetStatus.textContent = 'Your password has been updated successfully!';
-    document.getElementById('resetArea').classList.add('hidden');
-    showMember(data.user);
-  }
-};
-
-window.signOut = async function() {
-  const {error} = await supabase.auth.signOut();
-
-  if (error) {
-    document.getElementById('memberStatus').textContent = error.message;
-  } else {
-    document.getElementById('memberArea').classList.add('hidden');
-    document.getElementById('authForm').classList.remove('hidden');
-    status.textContent = 'You have signed out.';
-  }
-};
-
-function showMember(user) {
-  document.getElementById('authForm').classList.add('hidden');
-  document.getElementById('resetArea').classList.add('hidden');
-  document.getElementById('memberArea').classList.remove('hidden');
-  document.getElementById('welcome').textContent = 'Welcome to Mendly 💙';
-  document.getElementById('memberStatus').textContent = 'Signed in as ' + user.email;
-}
-
-function showPasswordReset() {
-  document.getElementById('authForm').classList.add('hidden');
-  document.getElementById('memberArea').classList.add('hidden');
-  document.getElementById('resetArea').classList.remove('hidden');
-}
-
-const {data: {session}} = await supabase.auth.getSession();
-
-if (session) showMember(session.user);
-
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    showPasswordReset();
-  } else if (session && event !== 'INITIAL_SESSION') {
-    showMember(session.user);
-  }
+  }catch(err){msg.textContent=err.message;}
+  finally{submit.disabled=false;}
 });
 
-// Save a member's selected mood to Supabase
-window.feel = async function(mood, button) {
-  const message = document.getElementById('message');
-  const moodButtons = document.querySelectorAll('.moods button');
+document.querySelectorAll('.mood-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    selectedMood=btn.dataset.mood;
+    document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+  });
+});
 
-  moodButtons.forEach(item => item.disabled = true);
-  message.textContent = 'Saving your mood...';
-
-  try {
-    const {data: {session}, error: sessionError} =
-      await supabase.auth.getSession();
-
-    if (sessionError || !session) {
-      message.textContent = 'Please log in to save your mood.';
-      return;
-    }
-
-    const {error} = await supabase
-      .from('mood_checkins')
-      .insert({
-        user_id: session.user.id,
-        mood: mood
-      });
-
-    if (error) {
-      message.textContent = 'Could not save your mood: ' + error.message;
-      return;
-    }
-
-    message.textContent =
-      'Your mood (' + mood + ') has been saved successfully. Be gentle with yourself. 💙';
-
-  } catch (error) {
-    message.textContent = 'Something went wrong. Please try again.';
-  } finally {
-    moodButtons.forEach(item => item.disabled = false);
-  }
+window.saveMood=async function(){
+  const msg=document.getElementById('moodMessage');
+  if(!selectedMood){msg.textContent='Please select a mood first.';return;}
+  if(!currentUser){msg.textContent='Please log in again.';return;}
+  msg.textContent='Saving your mood...';
+  const reflection=document.getElementById('reflection').value.trim();
+  const {error}=await supabase.from('mood_checkins').insert({
+    user_id:currentUser.id,mood:selectedMood,reflection:reflection||null
+  });
+  if(error){msg.textContent='Could not save your mood: '+error.message;return;}
+  openDashboard();
 };
-</script>
+window.skipMood=function(){openDashboard();};
 
-</body>
-</html>
+function openDashboard(){
+  showSection('dashboard');
+  renderPage('home');
+}
+window.toggleMenu=function(){document.getElementById('sidebar').classList.toggle('open');};
+
+document.querySelectorAll('.nav-btn[data-page]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPage(btn.dataset.page);
+    document.getElementById('sidebar').classList.remove('open');
+  });
+});
+
+function renderPage(page){
+  const content=document.getElementById('pageContent');
+  const titles={
+    home:'Home',journey:'My Journey',stories:'Anonymous Stories',
+    community:'Community',music:'Music Corner',ai:'Mendly AI',
+    resources:'Resources',support:'Find Support',account:'My Account'
+  };
+  let html=`<h1 class="page-title">${titles[page]||'Mendly'}</h1>`;
+  if(page==='home'){
+    html+=`<p class="sub">A new day, a new opportunity to care for yourself.</p>
+    <div class="welcome"><h2>Welcome to your safe space 💙</h2>
+    <p>You don't have to have everything figured out. Take things one step at a time.</p>
+    <button class="btn secondary" onclick="showSection('moodScreen')">Check in with my mood</button></div>
+    <h2 style="color:#123B66">Explore Mendly</h2>
+    <div class="grid-cards">
+    ${card('🌿','My Journey','Reflect and follow your wellbeing journey.','journey')}
+    ${card('📖','Anonymous Stories','Read experiences shared by others.','stories')}
+    ${card('💬','Community','Find connection and encouragement.','community')}
+    ${card('🎵','Music Corner','Explore music for different moods.','music')}
+    ${card('✨','Mendly AI','Discover the AI wellbeing companion.','ai')}
+    ${card('🤝','Find Support','Explore ways to seek human support.','support')}
+    </div>`;
+  }else if(page==='journey'){
+    html+=`<p class="sub">Your personal reflections and mood check-ins.</p>
+    <button class="btn primary" onclick="showSection('moodScreen')">Add a mood check-in</button>
+    <div id="journeyEntries"><p class="sub">Loading your entries...</p></div>`;
+  }else if(page==='music'){
+    html+=`<div class="dash-card"><div class="big-icon">🎵</div><h2>Music for the moment</h2>
+    <p>Music can accompany reflection, relaxation and everyday moments. Choose a search below to explore music on YouTube.</p>
+    <button class="btn primary" onclick="window.open('https://www.youtube.com/results?search_query=calming+music','_blank','noopener')">Calming music</button>
+    <button class="btn secondary" onclick="window.open('https://www.youtube.com/results?search_query=uplifting+music','_blank','noopener')">Uplifting music</button>
+    <button class="btn secondary" onclick="window.open('https://www.youtube.com/results?search_query=peaceful+instrumental+music','_blank','noopener')">Peaceful instrumentals</button></div>`;
+  }else if(page==='account'){
+    html+=`<div class="dash-card"><h2>Account and privacy</h2><p>Your personal wellbeing information should remain private. Always sign out when using a shared device.</p><button class="btn primary" onclick="logout()">Log out</button></div>`;
+  }else if(page==='support'){
+    html+=`<div class="dash-card"><h2>You deserve support.</h2><p>Mendly is not an emergency service or a replacement for professional care. If you may be in immediate danger, contact local emergency services or go to the nearest emergency department. Consider speaking with a qualified mental-health professional or someone you trust.</p></div>`;
+  }else if(page==='resources'){
+    html+=`<div class="grid-cards">
+    ${card('🌬️','Take a breathing pause','Try breathing in gently, then breathe out slowly. Repeat at a comfortable pace.','resources')}
+    ${card('📝','Write it down','Putting feelings into words can help you reflect on what is happening.','journey')}
+    ${card('🫂','Reach out','Con
