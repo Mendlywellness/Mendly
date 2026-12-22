@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +19,7 @@ h2{color:#123b66}
 input{width:100%;padding:14px;margin:8px 0;border:1px solid #a8c9e9;border-radius:10px;font-size:16px}
 button{padding:12px 18px;margin:6px;border:0;border-radius:20px;background:#2463a5;color:white;font-size:15px;cursor:pointer}
 button.secondary{background:#eaf2fc;color:#123b66}
-#status,#resetStatus{line-height:1.6;overflow-wrap:anywhere}
+#status,#resetStatus,#message{line-height:1.6;overflow-wrap:anywhere}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:950px;margin:25px auto}
 .card{background:white;padding:22px;border-radius:18px;box-shadow:0 3px 14px #123b6612}
 .card h3{color:#2463a5}
@@ -80,7 +81,7 @@ footer{background:#123b66;color:white;text-align:center;padding:25px}
 <button onclick="feel('Lonely')">💙 Lonely</button>
 <button onclick="feel('Anxious')">😟 Anxious</button>
 </div>
-<p id="message"></p>
+<p id="message" aria-live="polite"></p>
 </section>
 
 <section>
@@ -167,7 +168,6 @@ window.signIn = async function() {
   }
 };
 
-// Request a password reset email
 window.sendPasswordReset = async function() {
   const email = document.getElementById('email').value.trim();
 
@@ -189,7 +189,6 @@ window.sendPasswordReset = async function() {
   }
 };
 
-// Save the new password after the reset link is opened
 window.updatePassword = async function() {
   const newPassword = document.getElementById('newPassword').value;
   const resetStatus = document.getElementById('resetStatus');
@@ -254,10 +253,35 @@ supabase.auth.onAuthStateChange((event, session) => {
   }
 });
 
-window.feel = function(mood) {
-  document.getElementById('message').textContent =
-    'Thank you for sharing. You selected: ' + mood +
-    '. Be gentle with yourself. 💙';
+// Save each member's mood securely in Supabase
+window.feel = async function(mood) {
+  const message = document.getElementById('message');
+
+  const {data: {session}, error: sessionError} =
+    await supabase.auth.getSession();
+
+  if (sessionError || !session) {
+    message.textContent = 'Please log in to save your mood.';
+    return;
+  }
+
+  message.textContent = 'Saving your mood...';
+
+  const {error} = await supabase
+    .from('mood_checkins')
+    .insert({
+      user_id: session.user.id,
+      mood: mood
+    });
+
+  if (error) {
+    message.textContent =
+      'Could not save your mood: ' + error.message;
+    return;
+  }
+
+  message.textContent =
+    'Your mood (' + mood + ') has been saved successfully. Be gentle with yourself. 💙';
 };
 </script>
 
