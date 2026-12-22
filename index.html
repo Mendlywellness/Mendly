@@ -24,7 +24,9 @@ button.secondary{background:#eaf2fc;color:#123b66}
 .card{background:white;padding:22px;border-radius:18px;box-shadow:0 3px 14px #123b6612}
 .card h3{color:#2463a5}
 .card p{line-height:1.6;color:#526b83}
+.moods{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
 .moods button{background:white;color:#123b66;border:1px solid #a8c9e9}
+.moods button:disabled{opacity:.6;cursor:wait}
 footer{background:#123b66;color:white;text-align:center;padding:25px}
 .hidden{display:none}
 </style>
@@ -74,13 +76,21 @@ footer{background:#123b66;color:white;text-align:center;padding:25px}
 <section id="checkin">
 <h2>How are you feeling today?</h2>
 <p>Every feeling deserves a place.</p>
+
 <div class="moods">
-<button onclick="feel('Happy')">😊 Happy</button>
-<button onclick="feel('Okay')">🙂 Okay</button>
-<button onclick="feel('Sad')">😔 Sad</button>
-<button onclick="feel('Lonely')">💙 Lonely</button>
-<button onclick="feel('Anxious')">😟 Anxious</button>
+<button onclick="feel('great',this)">🤩 Great</button>
+<button onclick="feel('happy',this)">😊 Happy</button>
+<button onclick="feel('calm',this)">😌 Calm</button>
+<button onclick="feel('okay',this)">🙂 Okay</button>
+<button onclick="feel('low',this)">😕 Low</button>
+<button onclick="feel('sad',this)">😔 Sad</button>
+<button onclick="feel('anxious',this)">😟 Anxious</button>
+<button onclick="feel('overwhelmed',this)">😣 Overwhelmed</button>
+<button onclick="feel('angry',this)">😠 Angry</button>
+<button onclick="feel('lonely',this)">💙 Lonely</button>
+<button onclick="feel('other',this)">💭 Other</button>
 </div>
+
 <p id="message" aria-live="polite"></p>
 </section>
 
@@ -207,7 +217,7 @@ window.updatePassword = async function() {
   if (error) {
     resetStatus.textContent = error.message;
   } else {
-    resetStatus.textContent = 'Your password has been updated successfully! You can now use it to log in.';
+    resetStatus.textContent = 'Your password has been updated successfully!';
     document.getElementById('resetArea').classList.add('hidden');
     showMember(data.user);
   }
@@ -229,10 +239,8 @@ function showMember(user) {
   document.getElementById('authForm').classList.add('hidden');
   document.getElementById('resetArea').classList.add('hidden');
   document.getElementById('memberArea').classList.remove('hidden');
-  document.getElementById('welcome').textContent =
-    'Welcome to Mendly 💙';
-  document.getElementById('memberStatus').textContent =
-    'Signed in as ' + user.email;
+  document.getElementById('welcome').textContent = 'Welcome to Mendly 💙';
+  document.getElementById('memberStatus').textContent = 'Signed in as ' + user.email;
 }
 
 function showPasswordReset() {
@@ -253,35 +261,43 @@ supabase.auth.onAuthStateChange((event, session) => {
   }
 });
 
-// Save each member's mood securely in Supabase
-window.feel = async function(mood) {
+// Save a member's selected mood to Supabase
+window.feel = async function(mood, button) {
   const message = document.getElementById('message');
+  const moodButtons = document.querySelectorAll('.moods button');
 
-  const {data: {session}, error: sessionError} =
-    await supabase.auth.getSession();
-
-  if (sessionError || !session) {
-    message.textContent = 'Please log in to save your mood.';
-    return;
-  }
-
+  moodButtons.forEach(item => item.disabled = true);
   message.textContent = 'Saving your mood...';
 
-  const {error} = await supabase
-    .from('mood_checkins')
-    .insert({
-      user_id: session.user.id,
-      mood: mood
-    });
+  try {
+    const {data: {session}, error: sessionError} =
+      await supabase.auth.getSession();
 
-  if (error) {
+    if (sessionError || !session) {
+      message.textContent = 'Please log in to save your mood.';
+      return;
+    }
+
+    const {error} = await supabase
+      .from('mood_checkins')
+      .insert({
+        user_id: session.user.id,
+        mood: mood
+      });
+
+    if (error) {
+      message.textContent = 'Could not save your mood: ' + error.message;
+      return;
+    }
+
     message.textContent =
-      'Could not save your mood: ' + error.message;
-    return;
-  }
+      'Your mood (' + mood + ') has been saved successfully. Be gentle with yourself. 💙';
 
-  message.textContent =
-    'Your mood (' + mood + ') has been saved successfully. Be gentle with yourself. 💙';
+  } catch (error) {
+    message.textContent = 'Something went wrong. Please try again.';
+  } finally {
+    moodButtons.forEach(item => item.disabled = false);
+  }
 };
 </script>
 
