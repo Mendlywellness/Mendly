@@ -67,6 +67,18 @@ footer{text-align:center;padding:25px;color:var(--muted);background:white}
 .dash-card p{color:var(--muted);line-height:1.6}
 .entry{background:white;padding:16px;border-radius:13px;margin:12px 0;border:1px solid #e6eef8}
 .menu-toggle{border:0;background:var(--ice);padding:10px 14px;border-radius:9px;font-size:20px}
+.story-form{background:white;border:1px solid #e2ebf6;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 8px 25px #123b660d}
+.story-form h2,.story-card h3{color:var(--navy);margin-top:0}
+.story-choice{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.story-choice label{display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid #dce7f3;border-radius:12px;background:#f8fbff}
+.story-preview{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.story-preview img,.story-preview video{width:110px;height:100px;object-fit:cover;border-radius:10px;background:#eaf2fc}
+.story-card{background:white;border:1px solid #e2ebf6;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 25px #123b660d}
+.story-card p{white-space:pre-wrap;line-height:1.65;color:#43566d}
+.story-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.story-media img,.story-media video{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#eef4fb}
+.story-meta{font-size:13px;color:var(--muted);margin-top:12px}
+.status-pending{color:#8a5a00;background:#fff5dc;padding:5px 9px;border-radius:20px;font-size:12px}
 @media(max-width:800px){
 .hero{grid-template-columns:1fr;text-align:center;padding-top:35px}
 .hero-art{height:280px}.orbit{width:240px;height:240px}
@@ -97,8 +109,7 @@ footer{text-align:center;padding:25px;color:var(--muted);background:white}
 <button class="btn primary" onclick="showAuth('signup')">Get started — it's free</button>
 </div>
 <div class="hero-art">
-<div class="orbit"></div>
-<div class="heart-card">♥</div>
+<div class="orbit"></div><div class="heart-card">♥</div>
 <div class="float-note note-one">💙 You matter.</div>
 <div class="float-note note-two">🌱 One day at a time</div>
 </div>
@@ -166,7 +177,7 @@ footer{text-align:center;padding:25px;color:var(--muted);background:white}
 <div class="nav-label">YOUR SPACE</div>
 <button class="nav-btn active" data-page="home">🏠 Home</button>
 <button class="nav-btn" data-page="journey">🌿 My Journey</button>
-<button class="nav-btn" data-page="stories">📖 Anonymous Stories</button>
+<button class="nav-btn" data-page="stories">📖 Mendly Stories</button>
 <button class="nav-btn" data-page="community">💬 Community</button>
 <button class="nav-btn" data-page="music">🎵 Music Corner</button>
 <button class="nav-btn" data-page="ai">✨ Mendly AI</button>
@@ -188,13 +199,20 @@ footer{text-align:center;padding:25px;color:var(--muted);background:white}
 </section>
 
 <script>
-let supabase = null;
+  let supabase = null;
 let currentUser = null;
 let selectedMood = '';
 let authMode = 'login';
+let selectedStoryFiles = [];
 
 const SUPABASE_URL = 'https://jjnidtbcrwnxldvxdfun.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_fZvJgxYTZQbZPorV233ssw_GiWoGnxn';
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[char]));
+}
 
 function showSection(id) {
   ['landing','auth','moodScreen','dashboard'].forEach(section => {
@@ -304,7 +322,7 @@ function renderPage(page) {
   const titles = {
     home:'Home',
     journey:'My Journey',
-    stories:'Anonymous Stories',
+    stories:'Mendly Stories',
     community:'Community',
     music:'Music Corner',
     ai:'Mendly AI',
@@ -326,7 +344,7 @@ function renderPage(page) {
       <h2 style="color:#123B66">Explore Mendly</h2>
       <div class="grid-cards">
         ${card('🌿','My Journey','Reflect and follow your wellbeing journey.','journey')}
-        ${card('📖','Anonymous Stories','Read experiences shared by others.','stories')}
+        ${card('📖','Mendly Stories','Read experiences shared by others.','stories')}
         ${card('💬','Community','Find connection and encouragement.','community')}
         ${card('🎵','Music Corner','Explore music for different moods.','music')}
         ${card('✨','Mendly AI','Discover the AI wellbeing companion.','ai')}
@@ -339,6 +357,43 @@ function renderPage(page) {
       <p class="sub">Your personal mood check-ins and reflections.</p>
       <button class="btn primary" onclick="showSection('moodScreen')">Add a mood check-in</button>
       <div id="journeyEntries"><p class="sub">Loading your entries...</p></div>`;
+  }
+
+  else if (page === 'stories') {
+    html += `
+      <p class="sub">Share something from your journey, or read stories from other members. Stories are reviewed before they appear publicly.</p>
+      <div class="story-form">
+        <h2>Share your story</h2>
+        <p class="sub">You choose how your story is shown every time you post.</p>
+
+        <label for="storyTitle"><strong>Story title</strong></label>
+        <input id="storyTitle" class="field" maxlength="120" placeholder="Give your story a title">
+
+        <label for="storyBody"><strong>Your story</strong></label>
+        <textarea id="storyBody" class="field" rows="6" maxlength="10000" placeholder="Write what you feel comfortable sharing..."></textarea>
+
+        <strong>How would you like to publish this story?</strong>
+        <div class="story-choice">
+          <label><input type="radio" name="storyPrivacy" value="anonymous"> Post Anonymously</label>
+          <label><input type="radio" name="storyPrivacy" value="named"> Post With My Name</label>
+        </div>
+
+        <div id="storyNameWrap" class="hidden">
+          <label for="storyAuthorName"><strong>Name to display</strong></label>
+          <input id="storyAuthorName" class="field" maxlength="60" placeholder="Your Mendly display name">
+        </div>
+
+        <label for="storyFiles"><strong>Add photos or videos (optional)</strong></label>
+        <input id="storyFiles" class="field" type="file" accept="image/*,video/*" multiple>
+        <p class="sub">Up to 4 files. Images up to 10 MB each; videos up to 50 MB each.</p>
+
+        <div id="storyPreview" class="story-preview"></div>
+        <p id="storyMessage" class="message" role="status"></p>
+        <button class="btn primary" id="publishStoryBtn" onclick="submitStory()">Submit story for review</button>
+      </div>
+
+      <h2 style="color:#123B66">Stories</h2>
+      <div id="storiesFeed"><p class="sub">Loading stories...</p></div>`;
   }
 
   else if (page === 'music') {
@@ -356,7 +411,7 @@ function renderPage(page) {
     html += `
       <div class="dash-card">
         <h2>My account</h2>
-        <p>Email: ${currentUser ? currentUser.email : ''}</p>
+        <p>Email: ${escapeHTML(currentUser ? currentUser.email : '')}</p>
         <button class="btn secondary" onclick="logout()">Log out</button>
       </div>`;
   }
@@ -380,6 +435,14 @@ function renderPage(page) {
   content.innerHTML = html;
 
   if (page === 'journey') loadJourney();
+
+  if (page === 'stories') {
+    document.querySelectorAll('input[name="storyPrivacy"]').forEach(radio => {
+      radio.addEventListener('change', updateStoryNameVisibility);
+    });
+    document.getElementById('storyFiles').addEventListener('change', handleStoryFiles);
+    loadStories();
+  }
 }
 
 async function loadJourney() {
@@ -407,28 +470,313 @@ async function loadJourney() {
 
     container.innerHTML = data.map(entry => `
       <div class="entry">
-        <strong>${entry.mood}</strong>
-        <p>${entry.reflection || 'No reflection added.'}</p>
-        <small>${new Date(entry.created_at).toLocaleString()}</small>
+        <strong>${escapeHTML(entry.mood)}</strong>
+        <p>${escapeHTML(entry.reflection || 'No reflection added.')}</p>
+        <small>${escapeHTML(new Date(entry.created_at).toLocaleString())}</small>
       </div>
     `).join('');
 
   } catch (error) {
     container.textContent = 'Could not load entries: ' + error.message;
   }
+                                  }
+  function updateStoryNameVisibility() {
+  const choice = document.querySelector('input[name="storyPrivacy"]:checked');
+  document.getElementById('storyNameWrap').classList.toggle(
+    'hidden',
+    !choice || choice.value !== 'named'
+  );
+}
+
+function handleStoryFiles(event) {
+  selectedStoryFiles = Array.from(event.target.files || []);
+
+  const message = document.getElementById('storyMessage');
+  const preview = document.getElementById('storyPreview');
+
+  preview.innerHTML = '';
+
+  if (selectedStoryFiles.length > 4) {
+    message.textContent = 'Please choose no more than 4 files.';
+    event.target.value = '';
+    selectedStoryFiles = [];
+    return;
+  }
+
+  for (const file of selectedStoryFiles) {
+    const isImage = file.type.startsWith('image/');
+    const isVideo = file.type.startsWith('video/');
+    const maxSize = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+
+    if ((!isImage && !isVideo) || file.size > maxSize) {
+      message.textContent = 'One of your files is not a supported image/video or is too large. Please check the file limits.';
+      event.target.value = '';
+      selectedStoryFiles = [];
+      preview.innerHTML = '';
+      return;
+    }
+  }
+
+  message.textContent = selectedStoryFiles.length
+    ? `${selectedStoryFiles.length} file(s) selected. Check the preview before submitting.`
+    : '';
+
+  selectedStoryFiles.forEach(file => {
+    const url = URL.createObjectURL(file);
+    const media = document.createElement(
+      file.type.startsWith('video/') ? 'video' : 'img'
+    );
+
+    media.src = url;
+
+    if (media.tagName === 'VIDEO') {
+      media.controls = true;
+      media.muted = true;
+    }
+
+    media.alt = file.name;
+    preview.appendChild(media);
+  });
+}
+
+function getStoryMediaType(files) {
+  const hasImage = files.some(file => file.type.startsWith('image/'));
+  const hasVideo = files.some(file => file.type.startsWith('video/'));
+
+  if (hasImage && hasVideo) return 'mixed';
+  if (hasImage) return 'image';
+  if (hasVideo) return 'video';
+
+  return 'none';
+}
+
+function safeFileName(name) {
+  return name.toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .slice(-80) || 'upload';
+}
+
+window.submitStory = async function() {
+  const message = document.getElementById('storyMessage');
+  const button = document.getElementById('publishStoryBtn');
+
+  if (!currentUser || !supabase) {
+    message.textContent = 'Please log in again before posting.';
+    return;
+  }
+
+  const title = document.getElementById('storyTitle').value.trim();
+  const body = document.getElementById('storyBody').value.trim();
+  const privacy = document.querySelector('input[name="storyPrivacy"]:checked');
+
+  if (!title || !body) {
+    message.textContent = 'Please add a title and write your story.';
+    return;
+  }
+
+  if (!privacy) {
+    message.textContent = 'Please choose anonymous or named posting before continuing.';
+    return;
+  }
+
+  let authorName = null;
+
+  if (privacy.value === 'named') {
+    authorName = document.getElementById('storyAuthorName').value.trim();
+
+    if (!authorName) {
+      message.textContent = 'Please enter the name you want displayed with your story.';
+      return;
+    }
+  }
+
+  const confirmation = privacy.value === 'anonymous'
+    ? 'You are submitting this story anonymously. It will be reviewed before public publication. Continue?'
+    : `You are submitting this story with the name "${authorName}". It will be reviewed before public publication. Continue?`;
+
+  if (!confirm(confirmation)) return;
+
+  button.disabled = true;
+  message.textContent = 'Uploading your story...';
+
+  const uploadedPaths = [];
+
+  try {
+    for (const file of selectedStoryFiles) {
+      const randomPart = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+      const path = `${currentUser.id}/${randomPart}-${safeFileName(file.name)}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('story-media')
+        .upload(path, file, {
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      uploadedPaths.push(path);
+    }
+
+    const storyRecord = {
+      user_id: currentUser.id,
+      title,
+      body,
+      status: 'pending',
+      is_anonymous: privacy.value === 'anonymous',
+      author_name: privacy.value === 'anonymous' ? null : authorName,
+      media_paths: uploadedPaths,
+      media_type: getStoryMediaType(selectedStoryFiles)
+    };
+
+    const { error: insertError } = await supabase
+      .from('stories')
+      .insert(storyRecord);
+
+    if (insertError) throw insertError;
+
+    message.textContent = 'Your story has been submitted for review. It will not appear publicly until approved.';
+
+    document.getElementById('storyTitle').value = '';
+    document.getElementById('storyBody').value = '';
+    document.getElementById('storyAuthorName').value = '';
+
+    document.querySelectorAll('input[name="storyPrivacy"]').forEach(radio => {
+      radio.checked = false;
+    });
+
+    document.getElementById('storyNameWrap').classList.add('hidden');
+    document.getElementById('storyFiles').value = '';
+    document.getElementById('storyPreview').innerHTML = '';
+
+    selectedStoryFiles = [];
+
+    await loadStories();
+
+  } catch (error) {
+    if (uploadedPaths.length) {
+      try {
+        await supabase.storage.from('story-media').remove(uploadedPaths);
+      } catch (_) {}
+    }
+
+    message.textContent = 'Could not submit your story: ' +
+      (error.message || 'Please try again.');
+
+  } finally {
+    button.disabled = false;
+  }
+};
+
+async function loadStories() {
+  const feed = document.getElementById('storiesFeed');
+
+  if (!feed) return;
+
+  if (!currentUser || !supabase) {
+    feed.textContent = 'Please log in to view stories.';
+    return;
+  }
+
+  feed.innerHTML = '<p class="sub">Loading stories...</p>';
+
+  try {
+    const { data, error } = await supabase
+      .from('stories')
+      .select('id,user_id,title,body,status,is_anonymous,author_name,media_paths,media_type,created_at')
+      .or(`status.eq.approved,user_id.eq.${currentUser.id}`)
+      .order('created_at', { ascending: false })
+      .limit(30);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      feed.innerHTML = `
+        <div class="dash-card">
+          <p class="sub">There are no stories to show yet. You can be the first to share yours.</p>
+        </div>`;
+      return;
+    }
+
+    const cards = await Promise.all(data.map(async story => {
+      const author = story.is_anonymous
+        ? 'A Mendly member'
+        : (story.author_name || 'Mendly member');
+
+      const status = story.status === 'pending' &&
+        story.user_id === currentUser.id
+        ? '<span class="status-pending">Awaiting review</span>'
+        : '';
+
+      let mediaHtml = '';
+
+      if (Array.isArray(story.media_paths) && story.media_paths.length) {
+        const mediaParts = await Promise.all(
+          story.media_paths.map(async path => {
+            const { data: signed, error: signedError } = await supabase
+              .storage
+              .from('story-media')
+              .createSignedUrl(path, 3600);
+
+            if (signedError || !signed?.signedUrl) return '';
+
+            const url = escapeHTML(signed.signedUrl);
+            const ext = path.split('.').pop().toLowerCase();
+            const isVideo = ['mp4', 'mov', 'webm', 'm4v', 'ogg'].includes(ext);
+
+            return isVideo
+              ? `<video controls playsinline preload="metadata" src="${url}"></video>`
+              : `<img loading="lazy" src="${url}" alt="Story attachment">`;
+          })
+        );
+
+        if (mediaParts.some(Boolean)) {
+          mediaHtml = `<div class="story-media">${mediaParts.join('')}</div>`;
+        }
+      }
+
+      return `
+        <article class="story-card">
+          <h3>${escapeHTML(story.title)}</h3>
+          <div class="story-meta">
+            ${escapeHTML(author)} ·
+            ${escapeHTML(new Date(story.created_at).toLocaleDateString())}
+            ${status}
+          </div>
+          <p>${escapeHTML(story.body)}</p>
+          ${mediaHtml}
+        </article>`;
+    }));
+
+    feed.innerHTML = cards.join('');
+
+  } catch (error) {
+    feed.textContent = 'Could not load stories: ' +
+      (error.message || 'Please try again.');
+  }
 }
 
 document.querySelectorAll('.mood-btn').forEach(button => {
   button.addEventListener('click', function() {
     selectedMood = this.dataset.mood;
-    document.querySelectorAll('.mood-btn').forEach(item => item.classList.remove('selected'));
+
+    document.querySelectorAll('.mood-btn').forEach(item => {
+      item.classList.remove('selected');
+    });
+
     this.classList.add('selected');
   });
 });
 
 document.querySelectorAll('.nav-btn[data-page]').forEach(button => {
   button.addEventListener('click', function() {
-    document.querySelectorAll('.nav-btn[data-page]').forEach(item => item.classList.remove('active'));
+    document.querySelectorAll('.nav-btn[data-page]').forEach(item => {
+      item.classList.remove('active');
+    });
+
     this.classList.add('active');
     renderPage(this.dataset.page);
     document.getElementById('sidebar').classList.remove('open');
@@ -474,6 +822,7 @@ document.getElementById('authForm').addEventListener('submit', async function(ev
       } else {
         message.textContent = 'Account created! Check your email to confirm your account, then log in.';
       }
+
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -489,6 +838,7 @@ document.getElementById('authForm').addEventListener('submit', async function(ev
 
   } catch (error) {
     message.textContent = error.message || 'Unable to complete your request.';
+
   } finally {
     submit.disabled = false;
   }
@@ -496,17 +846,23 @@ document.getElementById('authForm').addEventListener('submit', async function(ev
 
 async function initializeMendly() {
   const message = document.createElement('div');
+
   message.id = 'connectionStatus';
-  message.style.cssText = 'position:fixed;bottom:12px;left:12px;right:12px;z-index:99;padding:12px;border-radius:10px;background:#eaf2fc;color:#123b66;font-size:13px;text-align:center';
+  message.style.cssText =
+    'position:fixed;bottom:12px;left:12px;right:12px;z-index:99;padding:12px;border-radius:10px;background:#eaf2fc;color:#123b66;font-size:13px;text-align:center';
+
   message.textContent = 'Connecting to Mendly...';
   document.body.appendChild(message);
 
   try {
-    const library = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    const library = await import(
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+    );
 
     supabase = library.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const { data, error } = await supabase.auth.getSession();
+
     if (error) throw error;
 
     if (data.session) {
